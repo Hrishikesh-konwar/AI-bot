@@ -7,7 +7,7 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "tsc --watch src/index.ts",
     "build": "tsc",
-    "start": "node dist/index.js"
+    "start": "node --env-file-if-exists=.env dist/index.js"
   },
   "repository": {
     "type": "git",
@@ -31,6 +31,7 @@
     "@langchain/core": "^1.5.7",
     "@langchain/openai": "^1.9.1",
     "@langchain/textsplitters": "^1.0.2",
+    "@pinecone-database/pinecone": "^10.1.0",
     "@types/cors": "^2.8.19",
     "cors": "^2.8.6",
     "openai": "^7.82.1"
