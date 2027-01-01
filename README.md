@@ -38,6 +38,10 @@ remains in `src/semantic-cache.ts`; authentication and rate limiting are in
    PINECONE_INDEX=
    SEED_API_TOKEN=
    SEED_JWT_SECRET=
+   JWT_ISSUER=ai-bot
+   JWT_AUDIENCE=ai-bot-seed
+   JWT_SUBJECT=seed-client
+   JWT_LIFETIME=3600
    REDIS_URL=redis://localhost:6379
    ```
 
@@ -54,17 +58,25 @@ remains in `src/semantic-cache.ts`; authentication and rate limiting are in
    ```
 
    The response contains `token` and `expires_in` (3600 seconds). Use that JWT
-   to seed the index:
+   to seed the index with a PDF, UTF-8 text, or Markdown file:
 
    ```
    curl -X POST http://localhost:3000/uploadDoc \
-     -H 'Authorization: Bearer <JWT>'
+     -H 'Authorization: Bearer <JWT>' \
+     -F 'file=@/path/to/document.pdf'
    ```
 
-The response contains the number of chunks stored. Each record holds the vector,
-the chunk text, and its source. Re-seeding overwrites existing records and
-removes leftover ones. Missing or invalid tokens receive HTTP 401; missing seed
-authentication configuration receives HTTP 503. Use HTTPS for both endpoints.
+   Alternatively, run `SEED_JWT_TOKEN=<JWT> node ../Apis/upload-doc.js /path/to/document.pdf`
+   from the backend directory. Set `API_URL` to use a different server.
+
+Uploads are limited to one file of 10 MiB. PDFs must contain extractable text;
+scanned images and password-protected PDFs are not supported. The response
+contains the number of chunks stored. Each record holds the vector, the chunk
+text, and its source filename. An upload **replaces** the previously indexed
+document and removes leftover chunks. For compatibility, a request without
+multipart data still seeds `src/doc.md`. Missing or invalid tokens receive HTTP
+401; missing seed authentication configuration receives HTTP 503. Use HTTPS for
+both endpoints.
 The JWT can be used by anyone who obtains it until it expires. The exchange
 secret does not expire: if exposed, it can be used to obtain new JWTs, so never
 put it in browser code or expose it to untrusted clients. Rotate a compromised

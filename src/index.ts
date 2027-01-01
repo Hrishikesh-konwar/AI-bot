@@ -1,13 +1,11 @@
+import 'dotenv/config';
 import express from 'express';
 import routes from './routes/index.js';
-import dotenv from 'dotenv';
-
-
 
 const app = express();
 const port = 3000;
 
-dotenv.config();
+
 
 if (process.env.TRUST_PROXY_HOPS) {
     const hops = Number(process.env.TRUST_PROXY_HOPS);

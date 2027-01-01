@@ -46,10 +46,13 @@ ${context}
     return response.content;
 }
 
-export async function seed() {
+export async function seed(document?: { text: string; source: string }) {
     const cache = configuredCache;
     const index = getPineconeIndex();
-    const text = await readFile(new URL('../../src/doc.md', import.meta.url), 'utf8');
+    const { text, source } = document ?? {
+        text: await readFile(new URL('../../src/doc.md', import.meta.url), 'utf8'),
+        source: 'doc.md',
+    };
     const splitter = new RecursiveCharacterTextSplitter({
         chunkSize: 500,
         chunkOverlap: 100,
@@ -60,7 +63,7 @@ export async function seed() {
     const records = chunks.map((chunk, i) => ({
         id: `doc-${i}`,
         values: embeddings[i],
-        metadata: { text: chunk, source: 'doc.md' },
+        metadata: { text: chunk, source },
     }));
 
     // Fail before changing Pinecone if the configured cache cannot be invalidated.

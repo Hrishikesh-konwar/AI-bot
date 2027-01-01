@@ -4,10 +4,11 @@ import { rateLimit } from 'express-rate-limit';
 import { errors, jwtVerify, SignJWT } from 'jose';
 
 
-const seedJwtIssuer = process.env.SEED_JWT_ISSUER;
-const seedJwtAudience = process.env.SEED_JWT_AUDIENCE;
-const seedJwtSubject = process.env.SEED_JWT_SUBJECT;
-const seedJwtLifetime = process.env.SEED_JWT_LIFETIME;
+
+const seedJwtIssuer = process.env.JWT_ISSUER;
+const seedJwtAudience = process.env.JWT_AUDIENCE;
+const seedJwtSubject = process.env.JWT_SUBJECT;
+const seedJwtLifetime = process.env.JWT_LIFETIME;
 
 function seedJwtKey(): Uint8Array | undefined {
     const secret = process.env.SEED_JWT_SECRET;
@@ -20,6 +21,7 @@ function seedJwtKey(): Uint8Array | undefined {
 
 export const seedTokenAuth: RequestHandler = (req, res, next) => {
     const token = process.env.SEED_API_TOKEN;
+
     if (!token || /\s/.test(token)) {
         console.error('SEED_API_TOKEN is missing or contains whitespace');
         res.status(503).json({ error: 'Seed authentication is not configured' });
@@ -38,9 +40,12 @@ export const seedTokenAuth: RequestHandler = (req, res, next) => {
 };
 
 export const issueSeedToken: RequestHandler = async (_req, res) => {
+    console.log("Issuing seed token");
     const key = seedJwtKey();
     if (!key || !seedJwtIssuer || !seedJwtAudience || !seedJwtSubject) {
-        res.status(503).json({ error: 'Seed authentication is not configured' });
+        console.error('Issue in seeding token', key, seedJwtIssuer, seedJwtAudience, seedJwtSubject);
+
+        res.status(503).json({ error : "issue in seeding token" });
         return;
     }
 
@@ -71,7 +76,7 @@ export const seedAuth: RequestHandler = async (req, res, next) => {
                 audience: seedJwtAudience,
                 subject: seedJwtSubject,
                 requiredClaims: ['exp', 'iat'],
-                maxTokenAge: seedJwtLifetime,
+                maxTokenAge: seedJwtLifetime ? `${seedJwtLifetime}s` : undefined,
             });
             next();
             return;
