@@ -1,6 +1,7 @@
 # AI-bot
 
 ## Roadmap
+https://docs.google.com/document/d/1QFlkKf2WqUJthtW9tI4VHdfkamsQCWxfxVCdZY1Uv3M/edit?tab=t.0
 
 Build a portfolio chatbot using retrieval-augmented generation (RAG):
 
