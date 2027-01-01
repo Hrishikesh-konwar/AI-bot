@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "test": "npm run build && node --experimental-test-module-mocks --test test/*.test.js",
-    "dev": "tsc --watch src/index.ts",
+    "dev": "tsc --ignoreConfig --watch src/index.ts",
     "build": "tsc",
     "start": "node --env-file-if-exists=.env dist/index.js"
   },
